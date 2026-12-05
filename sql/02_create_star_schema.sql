@@ -1,7 +1,4 @@
-DROP TABLE IF EXISTS dim_customers CASCADE;
-DROP TABLE IF EXISTS dim_locations CASCADE;
-DROP TABLE IF EXISTS dim_products CASCADE;
-DROP TABLE IF EXISTS fact_sales;
+DROP TABLE IF EXISTS fact_sales, dim_customers, dim_locations, dim_products CASCADE;
 
 CREATE TABLE dim_customers (
 	customer_id VARCHAR(30) PRIMARY KEY,
@@ -52,13 +49,13 @@ ORDER BY customer_id;
 INSERT INTO dim_locations (country_region, city, state_province, postal_code, region)
 SELECT DISTINCT country_region, city, state_province, postal_code, region
 FROM superstore_sales
-ORDER BY country_region, city;
+ORDER BY country_region, city, state_province, postal_code, region;
 
 -- Inserting data into dim_products
 INSERT INTO dim_products (product_id, product_name, category, sub_category)
 SELECT DISTINCT product_id, product_name, category, sub_category
 FROM superstore_sales
-ORDER BY product_id;
+ORDER BY product_id, product_name;
 
 -- Inserting data into fact_sales
 INSERT INTO fact_sales (

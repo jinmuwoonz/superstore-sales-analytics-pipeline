@@ -8,7 +8,7 @@
 
 An end-to-end Data Engineering and Business Intelligence practice project using the **[Superstore Dataset on Kaggle](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final)**. This project ingests raw retail transactional data, automates data cleaning and type-casting via a Python ETL pipeline, models a **Kimball Star Schema** with referential integrity in **PostgreSQL**, conducts advanced analytics with SQL Window Functions & CTEs, and surfaces executive insights in an interactive **Power BI Dashboard**.
 
-> **Data Source:** [Superstore Dataset (Kaggle)](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final) — contains 10,194 historical retail purchase records spanning sales, discounts, profit, customer demographics, and product categories across the United States.
+> **Data Source:** [Superstore Dataset (Kaggle)](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final) — contains 10,194 historical retail purchase records spanning sales, discounts, profit, customer demographics, and product categories across the United States and Canada.
 
 ---
 
@@ -22,24 +22,35 @@ An end-to-end Data Engineering and Business Intelligence practice project using 
 
 ## 🎯 Executive Summary & Key Business Insights
 
-From a total dataset of **10,194 line items** across **5,111 unique orders** ($2.33M Total Revenue | $292.30K Total Profit | 12.56% Profit Margin):
+Across **10,194 line items** and **5,111 orders** (2023–2026), the business generated **$2.33M** in sales, **$292.30K** in net profit (**12.56%** margin), a **$455.20** Average Order Value, and a **15.54%** average discount.
 
-1. **The "Discount Dilemma" (Root Cause Analysis):**
-   * Orders with **0% to 20% discount** generate healthy profit margins (+29.56% margin at 0% discount, +11.80% margin at 20% discount).
-   * **Any discount exceeding 20% immediately triggers severe financial losses:**
-     * **21% – 50% discount:** <span style="color:red">**-19.07%**</span> profit margin (-$58,990 net loss).
-     * **> 50% discount:** <span style="color:red">**-118.71%**</span> profit margin (-$77,030 net loss).
-   * *Strategic Recommendation:* Cap automated sales representative discounting at 20% to eliminate over $136K in preventable margin leaks.
+1. **The "Discount Dilemma" (Tipping Point Above 20%):**
+   * Orders discounted at **0%** (+29.56% margin) and **1%–20%** (+11.86% margin) remained solidly profitable.
+   * Once discounts exceeded **20%**, margins turned sharply negative: **-19.67%** in the **21%–50%** tier (`-$58.99K` net loss) and **-118.71%** above **50%** (`-$77.03K` net loss).
+   * In total, discounts above 20% accounted for **-$136.02K** in cumulative net losses.
 
 2. **Category & Sub-Category Divergence:**
-   * **Technology** and **Office Supplies** are the primary profit engines.
-   * **Furniture** produces massive sales volume ($750K) but razor-thin profit ($20K). Specifically, **Tables** operate at a massive net loss of **-$17,753**, heavily driven by steep discounting and bulky shipping costs.
+   * **Technology** (**17.45%** margin, `$146.54K` profit) and **Office Supplies** (**17.22%** margin, `$126.02K` profit) drive over **93%** of company profit.
+   * **Furniture** generates `$754.75K` in sales but only **$19.73K** in profit (**2.61%** margin), weighed down by **Tables** (`-$17.75K` loss) and **Bookcases** (`-$3.63K` loss). Over half of Tables orders (54.6%) carried >20% discounts, turning profitable full-price sales (+18.60% margin) into steep losses.
+   * **Supplies** (`-$1.17K` loss) operated at a loss despite having no >20% discounts, signaling a baseline pricing or cost issue rather than over-discounting.
 
-3. **Geographic Bleeding:**
-   * While the **West** ($111K profit) and **East** ($95K profit) regions thrive, specific high-volume states (**Texas**, **Pennsylvania**, **Ohio**, and **Illinois**) operate with negative net profit due to extreme regional discount promotion structures.
+3. **Geographic & Segment Performance:**
+   * **West** (14.98% margin) and **East** (13.71% margin) significantly outperform **Central** (7.92% margin), where the average discount rises to **24.10%**.
+   * High-volume loss-making states—led by **Texas** (`-$25.73K`), **Ohio** (`-$16.97K`), **Pennsylvania** (`-$15.56K`), **Illinois** (`-$12.61K`), and **Florida** (`-$3.40K`)—average **~30%–39%** discounts, roughly double the company-wide rate.
+   * **Consumer** drives half of total revenue (50.3% share, 11.65% margin), while **Home Office** (14.02% margin) and **Corporate** (13.17% margin) convert sales to profit more efficiently.
 
-4. **Seasonal Trends:**
-   * Sales show consistent **Q4 holiday surges** peaking in November ($350K+) and December ($330K+), contrasted with a historically slow post-holiday slump in February ($4.5K in 2023), resulting in an exponential MoM rebound into March (+1,159%).
+4. **Seasonal Revenue Concentration:**
+   * **Q4** is consistently the strongest quarter every year, generating **38.3%** of total revenue and peaking in **November** and **December**.
+   * **February** is consistently the slowest month; in 2023, low February sales (`$4.52K`) followed by a strong March (`$56.93K`) produced a **+1,159.62%** Month-over-Month rebound due to the small-base effect.
+
+### 📌 Conclusion & Data-Driven Recommendations
+
+Profitability challenges stem primarily from **excessive discounting (>20%)** and **a few underperforming sub-categories**, rather than weak sales demand. Because historical sales data alone cannot capture customer price elasticity or unit cost structures, these recommendations should be rolled out as measurable tests:
+
+1. **Pilot a 20% Discount Cap & Approval Gate:** Require manager approval for discounts above 20%—starting in the **Central** region and top loss-making states (**Texas, Ohio, Pennsylvania, Illinois, Florida**)—and track order conversion rates alongside margin recovery.
+2. **Fix Sub-Category Pricing & Promotions:** Restrict >20% discounts on **Tables** and **Bookcases** (which perform profitably without heavy promos), and audit baseline pricing/costs on **Supplies** and low-discount Table orders.
+3. **Focus Growth on High-Margin Mix & Segments:** Prioritize high-margin products (**Copiers**, **Paper**, **Accessories**) and B2B retention across **Home Office** and **Corporate** accounts.
+4. **Align Inventory with Q4 Seasonality:** Prepare stock and bundle offers for the Q4 surge while avoiding steep >50% clearance discounting during slow Q1 months like February.
 
 ---
 
@@ -54,6 +65,7 @@ From a total dataset of **10,194 line items** across **5,111 unique orders** ($2
 ┌─────────────────────────┐
 │   scripts/etl_pipeline  │  - Standardizes headers to snake_case
 │                         │  - Parses datetimes & engineers shipping_days
+│                         │  - Validates data quality before DB writes
 └────────────┬────────────┘  - Implements structured logging & .env security
              │
              ▼  [LOAD TO STAGING] (SQLAlchemy, psycopg2)
@@ -61,9 +73,9 @@ From a total dataset of **10,194 line items** across **5,111 unique orders** ($2
 │   PostgreSQL (Staging)  │  `superstore_sales`
 └────────────┬────────────┘
              │
-             ▼  [DIMENSIONAL MODELING - ELT] (sql/02_create_star_schema.sql)
+             ▼  [DIMENSIONAL MODELING - ELT] (Transactional via Python)
 ┌────────────────────────────────────────────────────────┐
-│               PostgreSQL: Kimball Star Schema          │
+│   sql/02_create_star_schema.sql (Kimball Star Schema)  │
 │                                                        │
 │   dim_customers    dim_products    dim_locations       │
 │         │               │                │             │
@@ -71,6 +83,7 @@ From a total dataset of **10,194 line items** across **5,111 unique orders** ($2
 └────────────┬───────────────────────────────────────────┘
              │
              ▼  [VERIFICATION & RECONCILIATION] (sql/03_reconciliation_checks.sql)
+             │  - Automatically audited & rolled back on failure
              │  - Validated 100% row preservation (10,194 rows)
              │  - 0 orphan foreign keys across all dimensions
              │
@@ -174,7 +187,7 @@ sales-dashboard/
 ├── notebooks/
 │   └── 01_data_exploration.ipynb   # Initial EDA & data quality profiling
 ├── scripts/
-│   ├── etl_pipeline.py              # Automated Ingestion & Staging pipeline
+│   ├── etl_pipeline.py              # End-to-end pipeline: ETL, validation, Star Schema & reconciliation
 │   └── test_environment.py          # Environment & driver verification
 ├── sql/
 │   ├── 01_verify_queries.sql        # Pre-ingestion sanity checks
@@ -210,16 +223,14 @@ Create a `.env` file in the root directory:
 DATABASE_URI="postgresql+psycopg2://<user>:<password>@localhost:5432/<database_name>"
 ```
 
-### 3. Run Ingestion Pipeline
+### 3. Run the End-to-End Pipeline (Single Command)
+Running the pipeline extracts and validates the CSV, updates staging (`superstore_sales`), rebuilds the Star Schema (`sql/02_create_star_schema.sql`), and runs automated reconciliation checks (`sql/03_reconciliation_checks.sql`) inside a transaction (automatically rolling back Star Schema changes on failure):
 ```bash
 python scripts/etl_pipeline.py
 ```
 
-### 4. Build Star Schema & Run Queries
-In your PostgreSQL client (pgAdmin / DBeaver / psql):
-1. Execute [`sql/02_create_star_schema.sql`](sql/02_create_star_schema.sql) to build and populate dimension and fact tables.
-2. Execute [`sql/03_reconciliation_checks.sql`](sql/03_reconciliation_checks.sql) to audit row counts and financial totals.
-3. Explore business insights via [`sql/04_analyze_queries.sql`](sql/04_analyze_queries.sql).
+### 4. Explore Business Insights (Optional)
+In your PostgreSQL client (pgAdmin / DBeaver / psql), run [`sql/04_analyze_queries.sql`](sql/04_analyze_queries.sql) to explore the 11 business analytics queries.
 
-### 5. Open Dashboard
-Open [`dashboard/store_dashboard.pbix`](dashboard/store_dashboard.pbix) in **Power BI Desktop** to explore the interactive visual report.
+### 5. Open & Refresh Dashboard
+Open [`dashboard/store_dashboard.pbix`](dashboard/store_dashboard.pbix) in **Power BI Desktop** (and click **Home ➔ Refresh** after rebuilding the database) to explore the interactive visual report.
